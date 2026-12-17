@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fila de Revisão (somaza.collection.item) -->
+    <record id="view_somaza_collection_item_list" model="ir.ui.view">
+        <field name="name">somaza.collection.item.list</field>
+        <field name="model">somaza.collection.item</field>
+        <field name="arch" type="xml">
+            <list string="Fila de Cobranças"
+                  decoration-muted="state == 'skipped'"
+                  decoration-danger="state == 'error'"
+                  decoration-success="state == 'sent'">
+                <header>
+                    <button name="action_approve" string="Aprovar" type="object" class="btn-secondary"/>
+                    <button name="action_mark_agreement" string="Marcar Acordo" type="object" class="btn-secondary"/>
+                    <button name="action_send_whatsapp" string="Enviar WhatsApp" type="object" class="btn-primary"/>
+                </header>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="move_id"/>
+                <field name="date_due"/>
+                <field name="days_overdue"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_residual" widget="monetary"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'approved'"
+                       decoration-success="state == 'sent'"
+                       decoration-muted="state == 'skipped'"
+                       decoration-danger="state == 'error'"/>
+                <field name="sent_at" optional="show"/>
+                <field name="error_message" optional="hide"/>
+                <button name="action_approve" string="Aprovar" type="object" icon="fa-check"
+                        invisible="state != 'draft'"/>
+                <button name="action_mark_agreement" string="Acordo" type="object" icon="fa-ban"
+                        invisible="state in ('sent', 'skipped')"/>
+                <button name="action_send_whatsapp" string="Enviar" type="object" icon="fa-whatsapp"
+                        invisible="state not in ('draft', 'approved', 'error')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_somaza_collection_item_form" model="ir.ui.view">
+        <field name="name">somaza.collection.item.form</field>
+        <field name="model">somaza.collection.item</field>
+        <field name="arch" type="xml">
+            <form string="Item de Cobrança">
+                <header>
+                    <button name="action_approve" string="Aprovar" type="object" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_agreement" string="Marcar Acordo" type="object" class="btn-secondary"
+                            invisible="state in ('sent', 'skipped')"/>
+                    <button name="action_send_whatsapp" string="Enviar WhatsApp" type="object" class="btn-primary"
+                            invisible="state not in ('draft', 'approved', 'error')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,sent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state in ('sent', 'skipped')"/>
+                            <field name="phone" readonly="state in ('sent', 'skipped')"/>
+                            <field name="move_id" readonly="state in ('sent', 'skipped')"/>
+                            <field name="config_id" readonly="state in ('sent', 'skipped')"/>
+                        </group>
+                        <group>
+                            <field name="date_due" readonly="state in ('sent', 'skipped')"/>
+                            <field name="days_overdue" readonly="state in ('sent', 'skipped')"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_residual" widget="monetary" readonly="state in ('sent', 'skipped')"/>
+                            <field name="sent_at"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Mensagem WhatsApp">
+                        <field name="message_text" nolabel="1" readonly="state in ('sent', 'skipped')"/>
+                    </group>
+                    <group string="Erro" invisible="not error_message">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_somaza_collection_item_search" model="ir.ui.view">
+        <field name="name">somaza.collection.item.search</field>
+        <field name="model">somaza.collection.item</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Cobranças">
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="phone"/>
+                <filter string="Para Revisar" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Aprovado" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Enviado" name="sent" domain="[('state', '=', 'sent')]"/>
+                <filter string="Acordo/Ignorado" name="skipped" domain="[('state', '=', 'skipped')]"/>
+                <filter string="Erro" name="error" domain="[('state', '=', 'error')]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Vencimento" name="group_due" context="{'group_by': 'date_due'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Configuração n8n (somaza.collection.config) -->
+    <record id="view_somaza_collection_config_list" model="ir.ui.view">
+        <field name="name">somaza.collection.config.list</field>
+        <field name="model">somaza.collection.config</field>
+        <field name="arch" type="xml">
+            <list string="Configurações de Cobrança">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="min_due_date"/>
+                <field name="days_before_due"/>
+                <field name="max_days_overdue"/>
+                <field name="cooldown_days"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_somaza_collection_config_form" model="ir.ui.view">
+        <field name="name">somaza.collection.config.form</field>
+        <field name="model">somaza.collection.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuração de Cobrança WhatsApp">
+                <header>
+                    <button name="action_generate_queue" string="Gerar Fila" type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Geral">
+                            <field name="name"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Integração n8n / Evolution API">
+                            <field name="n8n_webhook_url" placeholder="https://n8n.exemplo.com/webhook/..."/>
+                            <field name="n8n_webhook_token" password="True"/>
+                        </group>
+                    </group>
+                    <group string="Regras de Elegibilidade">
+                        <group>
+                            <field name="min_due_date"/>
+                            <field name="days_before_due"/>
+                        </group>
+                        <group>
+                            <field name="max_days_overdue"/>
+                            <field name="cooldown_days"/>
+                        </group>
+                    </group>
+                    <group string="Modelo de Mensagem">
+                        <field name="message_template" nolabel="1"/>
+                        <div class="text-muted" colspan="2">
+                            Variáveis disponíveis: {cliente}, {fatura}, {valor}, {vencimento}, {dias_atraso}
+                        </div>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Herança res.partner -->
+    <record id="view_partner_form_somaza_cobranca" model="ir.ui.view">
+        <field name="name">res.partner.form.somaza.cobranca</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//notebook" position="inside">
+                <page string="Cobrança WhatsApp" name="somaza_cobranca">
+                    <group>
+                        <field name="somaza_no_auto_collection"/>
+                        <field name="somaza_collection_note"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_somaza_collection_item" model="ir.actions.act_window">
+        <field name="name">Fila de Revisão</field>
+        <field name="res_model">somaza.collection.item</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_draft': 1}</field>
+    </record>
+
+    <record id="action_somaza_collection_agreements" model="ir.actions.act_window">
+        <field name="name">Clientes em Acordo</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('somaza_no_auto_collection', '=', True)]</field>
+    </record>
+
+    <record id="action_somaza_collection_config" model="ir.actions.act_window">
+        <field name="name">Configuração n8n</field>
+        <field name="res_model">somaza.collection.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_somaza_cobranca_root"
+              name="Cobranças"
+              sequence="45"
+              groups="account.group_account_invoice"/>
+
+    <menuitem id="menu_somaza_cobranca_fila"
+              name="Fila de Revisão"
+              parent="menu_somaza_cobranca_root"
+              action="action_somaza_collection_item"
+              sequence="10"/>
+
+    <menuitem id="menu_somaza_cobranca_acordo"
+              name="Clientes em Acordo"
+              parent="menu_somaza_cobranca_root"
+              action="action_somaza_collection_agreements"
+              sequence="20"/>
+
+    <menuitem id="menu_somaza_cobranca_config"
+              name="Configuração n8n"
+              parent="menu_somaza_cobranca_root"
+              action="action_somaza_collection_config"
+              sequence="30"
+              groups="account.group_account_user"/>
+</odoo>
