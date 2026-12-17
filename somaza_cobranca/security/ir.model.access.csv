@@ -1,7 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_somaza_collection_config_invoice,somaza.collection.config.invoice,model_somaza_collection_config,account.group_account_invoice,1,0,0,0
-access_somaza_collection_config_user,somaza.collection.config.user,model_somaza_collection_config,account.group_account_user,1,1,1,0
-access_somaza_collection_config_system,somaza.collection.config.system,model_somaza_collection_config,base.group_system,1,1,1,1
-access_somaza_collection_item_invoice,somaza.collection.item.invoice,model_somaza_collection_item,account.group_account_invoice,1,1,1,0
-access_somaza_collection_item_user,somaza.collection.item.user,model_somaza_collection_item,account.group_account_user,1,1,1,1
-access_somaza_collection_item_system,somaza.collection.item.system,model_somaza_collection_item,base.group_system,1,1,1,1
